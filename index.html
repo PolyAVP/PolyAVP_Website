@@ -101,6 +101,14 @@ h1{margin:22px 0 0;font-weight:700;font-size:clamp(34px,4.6vw,64px);line-height:
 .tabs{display:flex;gap:6px;background:rgba(0,0,0,.2);padding:5px;border-radius:999px}
 .tabs button{border:0;border-radius:999px;padding:11px 26px;min-height:44px;font-size:15px;font-weight:600;transition:all .25s ease;background:transparent;color:inherit}
 .tabs button.on{background:var(--fg);color:var(--bg)}
+.tabs[hidden]{display:none}
+#rtabs{align-self:flex-end;position:relative}
+/* review switch: one pill slides under the active button instead of the fill jumping */
+#rtabs .ind{position:absolute;left:0;top:5px;bottom:5px;width:0;border-radius:999px;background:var(--fg);pointer-events:none;box-shadow:0 4px 14px -4px rgba(0,0,0,.45)}
+#rtabs .ind.ready{transition:transform .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1)}
+#rtabs button{position:relative;z-index:1;transition:color .3s ease,transform .15s ease}
+#rtabs button.on{background:transparent}
+#rtabs button:active{transform:scale(.96)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:clamp(28px,4vw,44px);align-items:stretch}
 .cards:has(.card[aria-expanded="true"]){align-items:start}
 .card{text-align:left;border:1.5px solid var(--line);background:var(--bg2);color:var(--fg);border-radius:20px;padding:clamp(22px,2.4vw,28px);min-height:220px;width:100%;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
@@ -155,6 +163,9 @@ h1{margin:22px 0 0;font-weight:700;font-size:clamp(34px,4.6vw,64px);line-height:
 .svcs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .svcs .chip{padding:9px 16px;border-radius:10px;font-size:13px;letter-spacing:.1em;color:var(--fg);border:1.5px solid var(--c);background:rgba(25,211,197,.14)}
 .svcs .chip{background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 10%,transparent)}
+.plink{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--c);color:var(--c);font-size:14px;font-weight:600;transition:background .2s ease,color .2s ease}
+@media (hover:hover){.plink:hover{background:var(--c);color:var(--on)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pres{flex:0 1 270px;min-width:0;padding:2px 0 2px clamp(18px,2.4vw,32px);border-left:1px solid rgba(159,187,208,.22)}
 .rate{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:12px}
 .stars{position:relative;display:inline-block;font-size:22px;line-height:1;letter-spacing:3px;color:rgba(159,187,208,.28);white-space:nowrap}
@@ -162,6 +173,8 @@ h1{margin:22px 0 0;font-weight:700;font-size:clamp(34px,4.6vw,64px);line-height:
 .stars .fill{position:absolute;left:0;top:0;height:100%;overflow:hidden;color:#F5B942}
 .stars .fill:before{content:"\2605\2605\2605\2605\2605"}
 .rate b{font-family:var(--head);font-size:clamp(44px,5vw,64px);line-height:1;font-weight:700;letter-spacing:-.03em}
+.rate.mini{flex-direction:row;align-items:center;gap:10px;margin-top:16px;font-size:14px;color:var(--muted)}.rate.mini .stars{font-size:16px;letter-spacing:2px}
+.rate.res b{font-size:clamp(26px,2.4vw,32px);line-height:1.15;color:var(--c)}.rate.res p{margin:4px 0 0;font-size:15px;line-height:1.55;color:var(--muted)}
 .ctl{display:flex;align-items:center;gap:14px;margin-top:26px}
 .trk{flex:1;height:2px;border-radius:99px;background:rgba(159,187,208,.28);overflow:hidden}
 .pg{display:block;height:100%;border-radius:99px;background:var(--c);transform-origin:0 50%;transform:scaleX(0)}
@@ -252,7 +265,11 @@ h1{margin:22px 0 0;font-weight:700;font-size:clamp(34px,4.6vw,64px);line-height:
 .ctxt{flex:1 1 440px;min-width:0}.ctxt p{margin:18px 0 0;max-width:560px;font-size:clamp(15px,1.4vw,18px);line-height:1.6;opacity:.82}
 .cta h2{min-width:0;font-weight:700;font-size:clamp(28px,4.4vw,60px);line-height:1.1;letter-spacing:-.03em}
 #contact{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
-/* scroll motion (wide screens, not reduced-motion). The script writes --sp (section passing), --ha (headline), --aa (attic), --wa (wings) on the stage */
+/* scroll motion (wide screens, not reduced-motion). The script writes --sp (section passing), --ha (headline), --aa (attic), --wa (wings) on the parts that use them; they do not inherit */
+@property --sp{syntax:"*";inherits:false}
+@property --ha{syntax:"*";inherits:false}
+@property --aa{syntax:"*";inherits:false}
+@property --wa{syntax:"*";inherits:false}
 .drift,.spark{display:none}
 #flow.fx .drift{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .drift i{position:absolute;display:block;border-radius:10px;will-change:transform}
@@ -266,11 +283,16 @@ h1{margin:22px 0 0;font-weight:700;font-size:clamp(34px,4.6vw,64px);line-height:
 #flow.fx .attic{transform:translate3d(0,calc((1 - var(--aa,1)) * 34px),0);opacity:var(--aa,1)}
 #flow.fx .fcol{will-change:transform;opacity:calc(.25 + var(--wa,1) * .75);transform:translate3d(calc((1 - var(--wa,1)) * -150px),0,0)}
 #flow.fx .fcol.mk{transform:translate3d(calc((1 - var(--wa,1)) * 150px),0,0)}
-#flow.fx .fcol:after{transform:translate3d(calc((.5 - var(--sp,.5)) * 220px),0,0)}
+#flow.fx .fcol:after{--sp:inherit;will-change:transform;transform:translate3d(calc((.5 - var(--sp,.5)) * 220px),0,0)}
 #flow.fx .fcol.mk:after{transform:translate3d(calc((var(--sp,.5) - .5) * 220px),0,0)}
 #flow.fx .list li{will-change:transform,opacity}
 #flow.fx .spark{display:block;position:absolute;left:50%;top:0;width:3px;height:84px;margin-left:-1.5px;border-radius:3px;pointer-events:none;opacity:0;background:linear-gradient(transparent,var(--a3) 40%,var(--a2) 70%,transparent);box-shadow:0 0 16px 3px rgba(167,139,250,.55);will-change:transform}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:24px;padding-bottom:24px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+footer{align-items:center}
+.soc{display:flex;align-items:center;gap:10px}
+.soc a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);color:var(--muted);transition:color .2s ease,border-color .2s ease,background .2s ease,transform .2s ease}
+.soc a svg{width:20px;height:20px}
+@media (hover:hover){.soc a:hover{color:var(--a1);border-color:var(--a1);background:rgba(25,211,197,.1);transform:translateY(-2px)}}
 .skip{position:absolute;left:12px;top:-60px;z-index:200;padding:10px 16px;border-radius:8px;background:var(--fg);color:var(--bg);font-weight:600;transition:top .15s ease}
 .skip:focus{top:12px}
 :focus-visible{outline:3px solid var(--a2);outline-offset:3px}
@@ -392,7 +414,7 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
     </div>
   </div>
   <div class="cards" id="cards"></div>
-  <noscript><p style="margin-top:24px;max-width:640px">Technical: web development, automation, system design, ERP, LMS and B2B websites. Marketing: content creation, video editing, graphics design, digital marketing, performance marketing, lead generation and client acquisition. Please enable JavaScript to explore each service in detail.</p></noscript>
+  <noscript><p style="margin-top:24px;max-width:640px">Technical: web development, automation, system design, ERP, LMS and B2B websites. Marketing: content creation, video editing, graphic design, digital marketing, performance marketing, lead generation and client acquisition. Please enable JavaScript to explore each service in detail.</p></noscript>
 </section>
 
 <section id="work">
@@ -401,7 +423,15 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
     <div class="rg r1"></div>
   </div>
   <div class="eyebrow reveal" style="color:var(--a1)">03 — Work we did &amp; reviews</div>
-  <h2 class="display reveal" style="max-width:760px;--d:.1s">Proof, in our clients&rsquo; words.</h2>
+  <div class="svchead reveal" style="--d:.1s">
+    <h2 class="display" style="max-width:760px">Proof, in our clients&rsquo; words.</h2>
+    <div class="tabs" id="rtabs" role="group" aria-label="Filter reviews" hidden>
+      <span class="ind" id="rind" aria-hidden="true"></span>
+      <button type="button" id="rt-all" class="on" aria-pressed="true">All</button>
+      <button type="button" id="rt-tech" aria-pressed="false">Technical</button>
+      <button type="button" id="rt-mkt" aria-pressed="false">Marketing</button>
+    </div>
+  </div>
   <div class="case reveal off" id="case" role="region" aria-roledescription="carousel" aria-label="Client reviews">
     <div class="cpanel" id="cpanel" aria-live="off"><div class="cin" id="cin"></div></div>
     <div class="ctl">
@@ -457,7 +487,7 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
           <ul class="list">
             <li style="--d:.05s"><button type="button" class="room" data-w="m" aria-pressed="false"><span class="rn" aria-hidden="true">07</span><span class="rt">Content Creation</span><span class="lamp" aria-hidden="true"></span><span class="rdw"><span class="rd">Written and visual content in a consistent voice, planned around your audience and where they spend their time.</span></span></button></li>
             <li style="--d:.10s"><button type="button" class="room" data-w="m" aria-pressed="false"><span class="rn" aria-hidden="true">08</span><span class="rt">Video Editing</span><span class="lamp" aria-hidden="true"></span><span class="rdw"><span class="rd">Polished edits for ads, social and product stories, cut and paced to hold attention.</span></span></button></li>
-            <li style="--d:.15s"><button type="button" class="room" data-w="m" aria-pressed="false"><span class="rn" aria-hidden="true">09</span><span class="rt">Graphics Design</span><span class="lamp" aria-hidden="true"></span><span class="rdw"><span class="rd">On-brand visuals for social, ads, decks and print that look sharp and are easy to recognise.</span></span></button></li>
+            <li style="--d:.15s"><button type="button" class="room" data-w="m" aria-pressed="false"><span class="rn" aria-hidden="true">09</span><span class="rt">Graphic Design</span><span class="lamp" aria-hidden="true"></span><span class="rdw"><span class="rd">On-brand visuals for social, ads, decks and print that look sharp and are easy to recognise.</span></span></button></li>
             <li style="--d:.20s"><button type="button" class="room" data-w="m" aria-pressed="false"><span class="rn" aria-hidden="true">10</span><span class="rt">Digital Marketing</span><span class="lamp" aria-hidden="true"></span><span class="rdw"><span class="rd">A consistent, well-targeted presence on the channels where your customers already spend their time.</span></span></button></li>
             <li style="--d:.25s"><button type="button" class="room" data-w="m" aria-pressed="false"><span class="rn" aria-hidden="true">11</span><span class="rt">Performance Marketing</span><span class="lamp" aria-hidden="true"></span><span class="rdw"><span class="rd">Paid campaigns tied to measurable outcomes: leads, sign-ups and sales, not just clicks.</span></span></button></li>
             <li style="--d:.30s"><button type="button" class="room" data-w="m" aria-pressed="false"><span class="rn" aria-hidden="true">12</span><span class="rt">Lead Generation</span><span class="lamp" aria-hidden="true"></span><span class="rdw"><span class="rd">Campaigns and funnels that capture interest and turn it into enquiries your sales team can follow up.</span></span></button></li>
@@ -469,12 +499,15 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
     <div class="cta" id="cta">
       <span id="contact" aria-hidden="true"></span>
       <div class="ctxt"><h2>Ready to work &amp; grow together?</h2><p>Tell us what you need. Whether it is a website, an automation or a campaign, our team can take it from an idea to the launch.</p></div>
-      <span class="cwrap"><span class="cring" aria-hidden="true"><i></i><i></i><i></i></span><a class="btn" href="mailto:contact.polyavp@gmail.com" style="background:var(--fg);color:var(--bg)">contact.polyavp@gmail.com</a></span>
+      <span class="cwrap"><span class="cring" aria-hidden="true"><i></i><i></i><i></i></span><a class="btn" id="mail" href="mailto:contact.polyavp@gmail.com" style="background:var(--fg);color:var(--bg)">contact.polyavp@gmail.com</a></span>
     </div>
   </div>
 </section>
 </main>
-<footer><span class="flogo"><img src="assets/logo-256.png" width="28" height="28" alt="" loading="lazy" decoding="async">&copy; 2026 PolyAVP</span><span>India &middot; [Social links]</span></footer>
+<footer><span class="flogo"><img src="assets/logo-256.png" width="28" height="28" alt="" loading="lazy" decoding="async">&copy; 2026 PolyAVP</span><span class="soc">India &middot;
+  <a href="https://www.instagram.com/polyavp/" target="_blank" rel="noopener noreferrer" aria-label="PolyAVP on Instagram (opens in a new tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+  <a href="https://www.linkedin.com/company/polyavp/home/" target="_blank" rel="noopener noreferrer" aria-label="PolyAVP on LinkedIn (opens in a new tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+</span></footer>
 
 <script>
 (function () {
@@ -502,23 +535,103 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
         m: 'We find and reach your ideal clients through lead generation, outreach and funnels that capture and nurture enquiries. Suits service businesses that need more qualified leads and booked calls.' }
     ]
   };
-  /* Client case studies: one review plus the project behind it. rating is out of 5 */
+  /* Client case studies: one review plus the project behind it. rating is out of 5; leave it out if the client gave none, and no stars are shown.
+     Reviews with only a company name: the client asked for the person's name to stay private.
+     result and resultNote fill the Result column: use facts from the project or the client's feedback. */
   var CASES = [
     { tag: 'Technical', client: 'Atar Capital', ini: 'A',
       quote: 'Very <span class="hl">professional</span> &amp; <span class="hl">transparent</span> work.', who: 'Stanley', role: 'Director Manager, Atar Capital &middot; Los Angeles',
       title: 'DocAnalyzer: from CIM to a populated pre-bid model',
       desc: 'A web platform that reads Atar Capital&rsquo;s deal memorandums and fills about 40 financial fields into its Prebid V31 Excel model, each tagged with a confidence level for review.',
-      rating: 4.5, svcs: ['System Design', 'Automation', 'Web Development'] },
-    { tag: 'Marketing', client: '[Client two]', ini: 'C',
-      quote: '[Client review. Paste a real testimonial here, two or three sentences work best.]', who: '[Client name]', role: '[Client position, Company]',
-      title: '[Project name: what we ran]', desc: '[Project description: the goal the client had and the campaign we ran.]',
-      rating: 5, svcs: ['[Service]', '[Service]'] },
-    { tag: 'Technical + Marketing', client: '[Client three]', ini: 'C',
-      quote: '[Client review. Paste a real testimonial here, two or three sentences work best.]', who: '[Client name]', role: '[Client position, Company]',
-      title: '[Project name: build and growth]', desc: '[Project description: the build and the marketing around it.]',
-      rating: 5, svcs: ['[Service]', '[Service]', '[Service]'] }
+      result: 'About 40 fields', resultNote: 'Filled into the Excel pre-bid model from each deal memorandum, with a confidence level on every one.',
+      rating: 4.5, svcs: ['System Design', 'Automation', 'Web Development'],
+      url: 'https://atarcapital.com/', urlText: 'atarcapital.com' },
+    /* Quotes from here on are worded from feedback the clients gave PolyAVP. Project details come from the delivered-work list. */
+    { tag: 'Marketing', client: 'Avvay Realities (C21)', ini: 'A',
+      quote: 'Our video editing and Meta Ads launch were <span class="hl">handled well</span>, and we are <span class="hl">happy with the results</span>.', who: 'Avvay Realities (C21)', role: 'Video and Meta Ads client',
+      title: 'Avvay Realities (C21): scripts, video and Meta Ads',
+      desc: 'Scriptwriting, video editing and a Meta Ads campaign launch, with paid advertising and personal branding for Avvay Realities (C21).',
+      result: 'Launched', resultNote: 'Meta Ads campaign launched, alongside scriptwriting and video editing.',
+      svcs: ['Scriptwriting', 'Video Editing', 'Meta Ads', 'Paid Advertising', 'Personal Branding'] },
+    { tag: 'Technical', client: 'Workfin', ini: 'W',
+      quote: 'We liked their <span class="hl">professionalism</span> and good working practices, and we were happy with the <span class="hl">communication</span>.', who: 'Workfin', role: 'Financial and operational reporting for dental practice groups',
+      title: 'Workfin: Admin Portal and Excel Report Writer',
+      desc: 'The Admin Portal sets up each new client with its own database, connects Xero and practice management systems, and monitors the daily sync. The Excel Report Writer lets finance teams design reports, drill down to the transactions behind any figure, and export workbooks with working formulas and charts.',
+      result: '3&times; faster', resultNote: 'A 71-sheet Excel workbook now exports in about 1 second, down from about 3.',
+      svcs: ['System Design', 'Automation', 'Web Development'] },
+    { tag: 'Marketing', client: 'Mehta Electronics', ini: 'M',
+      quote: 'A really good experience with our paid campaigns. <span class="hl">Worth every penny</span>.', who: 'Mehta Electronics', role: 'Paid advertising client',
+      title: 'Mehta Electronics: paid campaigns',
+      desc: 'Paid campaigns and paid advertising for Mehta Electronics.',
+      result: 'Good value', resultNote: 'The client felt the paid campaigns were worth every penny.',
+      svcs: ['Paid Campaigns', 'Paid Advertising'] },
+    { tag: 'Technical', client: 'Madeira Investment', ini: 'M',
+      quote: 'Their <span class="hl">technical expertise</span> was really good, and they kept good <span class="hl">transparency</span> with us.', who: 'Madeira Investment', role: 'Business setup in the EU &middot; Funchal',
+      title: 'Madeira Investment: business-setup website',
+      desc: 'An English and Portuguese website for Madeira Investment, a Funchal-based group that helps startups, corporate groups, family offices and freelancers set up and operate in the EU.',
+      result: '2 languages', resultNote: 'One website in both English and Portuguese.',
+      svcs: ['Web Development'],
+      url: 'https://madeirainvestment.org/en/', urlText: 'madeirainvestment.org' },
+    { tag: 'Marketing', client: 'Brickstat', ini: 'B',
+      quote: 'They managed our social media and kept everything <span class="hl">transparent</span> with us.', who: 'Brickstat', role: 'Social media management client',
+      title: 'Brickstat: social media, paid ads and sales',
+      desc: 'Social media management, paid advertising and sales for Brickstat.',
+      result: '3 services', resultNote: 'Social media management, paid advertising and sales, handled by one team.',
+      svcs: ['Social Media Management', 'Paid Advertising', 'Sales'] },
+    { tag: 'Technical', client: 'Dewaswala Handicrafts', ini: 'D',
+      quote: 'Great long-term work, a well-designed website and a <span class="hl">flexible</span> team. We would <span class="hl">recommend them</span>.', who: 'Dewaswala Handicrafts', role: 'Handicrafts business',
+      title: 'Dewaswala Handicrafts: B2B website',
+      desc: 'A full B2B website for Dewaswala Handicrafts.',
+      result: 'Recommended', resultNote: 'The client would recommend us to others after our long-term work together.',
+      svcs: ['B2B Websites', 'Web Development'] },
+    { tag: 'Marketing', client: 'Nail Artist', ini: 'N',
+      quote: '<span class="hl">Transparent</span> work, good <span class="hl">communication</span> and results we are happy with.', who: 'Nail Artist', role: 'Social media management client',
+      title: 'Nail Artist: social media management',
+      desc: 'Social media management for Nail Artist.',
+      result: 'Happy client', resultNote: 'Happy with both the results and the communication.',
+      svcs: ['Social Media Management'] },
+    { tag: 'Technical', client: 'Ocean Gold Realty', ini: 'O',
+      quote: 'They did really good, <span class="hl">high-quality</span> work, and they did it <span class="hl">fast</span>.', who: 'Ocean Gold Realty', role: 'Real estate business',
+      title: 'Ocean Gold Realty: real estate website',
+      desc: 'A website for Ocean Gold Realty, a real estate business.',
+      result: 'Fast delivery', resultNote: 'The client praised both the speed and the quality of the work.',
+      svcs: ['Web Development'] },
+    { tag: 'Marketing', client: 'Absolute Barbecue', ini: 'A',
+      quote: 'Video editing at a <span class="hl">price</span> we were <span class="hl">very happy</span> with.', who: 'Absolute Barbecue', role: 'Video editing client',
+      title: 'Absolute Barbecue: video editing',
+      desc: 'Video editing for Absolute Barbecue.',
+      result: 'Fair price', resultNote: 'The client was very happy with the price of the video editing.',
+      svcs: ['Video Editing'] },
+    { tag: 'Technical + Marketing', client: 'Trade Stone & Research Services', ini: 'T',
+      quote: 'Clear <span class="hl">communication</span>, impressive and economical work, and real <span class="hl">flexibility</span> on budget.', who: 'Trade Stone &amp; Research Services', role: 'Website, SEO and digital marketing client',
+      title: 'Trade Stone & Research Services: website and marketing',
+      desc: 'A website with SEO, plus digital marketing, video editing and social media handling for Trade Stone & Research Services.',
+      result: '4 services', resultNote: 'Website with SEO, digital marketing, video editing and social media, from one team.',
+      svcs: ['Website Development + SEO', 'Digital Marketing', 'Video Editing', 'Social Media Handling'] }
   ];
-  var S = { tab: 'tech', topic: 'why', cs: 0, paused: false, open: -1 };
+  var S = { tab: 'tech', topic: 'why', cs: 0, f: 'all', paused: false, open: -1 };
+  /* review filter: All / Technical / Marketing. A "Technical + Marketing" card shows under both. */
+  function isKind(c, k) { return c.tag.indexOf(k === 'tech' ? 'Technical' : 'Marketing') > -1; }
+  function list() { return S.f === 'all' ? CASES : CASES.filter(function (c) { return isKind(c, S.f); }); }
+  function renderTabs() {
+    var nt = CASES.filter(function (c) { return isKind(c, 'tech'); }).length, nm = CASES.filter(function (c) { return isKind(c, 'mkt'); }).length;
+    if (!(nt && nm)) S.f = 'all';                          /* the switch only appears once both kinds of review exist */
+    $('rtabs').hidden = !(nt && nm);
+    [['all', 'rt-all'], ['tech', 'rt-tech'], ['mkt', 'rt-mkt']].forEach(function (p) {
+      var on = S.f === p[0], b = $(p[1]);
+      b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on);
+    });
+    placeInd();
+  }
+  function placeInd() {                                   /* slide the pill under the active button */
+    var t = $('rtabs'), on = t.querySelector('button.on'), i = $('rind');
+    if (t.hidden || !on || !on.offsetWidth) return;
+    i.style.width = on.offsetWidth + 'px';
+    i.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+    if (!i.classList.contains('ready')) requestAnimationFrame(function () { i.classList.add('ready'); });   /* first placement is instant, later moves animate */
+  }
+  window.addEventListener('resize', placeInd);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeInd);
   var $ = function (id) { return document.getElementById(id); };
 
   function renderTopic() {
@@ -569,25 +682,29 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
     for (var i = 0; i < els.length; i++) { if (io) io.observe(els[i]); else els[i].classList.add('in'); }
   }
   function renderCases() {
-    var c = CASES[S.cs], panel = $('cin');
+    var L = list(), c = L[S.cs] || L[0], panel = $('cin');
+    var mk = c.tag === 'Marketing', ks = $('case').style;      /* Marketing cards use the Marketing accent (purple), as in section 4; Technical keeps the teal */
+    ks.setProperty('--c', mk ? 'var(--a2)' : 'var(--a1)');
+    ks.setProperty('--on', mk ? 'var(--on2)' : 'var(--on1)');
     panel.setAttribute('role', 'group'); panel.setAttribute('aria-roledescription', 'slide'); panel.setAttribute('aria-label', c.client);
     panel.innerHTML =
       '<figure class="hero" style="margin:0">' +
         '<div class="lock"><div class="lockup">PolyAVP<span class="x" aria-hidden="true">&times;</span><span class="cl" aria-hidden="true">' + c.ini + '</span>' + c.client + '</div><span class="chip tag">' + c.tag + '</span></div>' +
-        '<div class="qm" aria-hidden="true">&ldquo;</div>' +
-        '<blockquote><p>' + c.quote + '</p></blockquote>' +
+        '<div class="qm" aria-hidden="true">&ldquo;</div><blockquote><p>' + c.quote + '</p></blockquote>' +
         '<figcaption class="by"><span class="av" aria-hidden="true">' + c.ini + '</span><div><strong>' + c.who + '</strong><span>' + c.role + '</span></div></figcaption>' +
       '</figure>' +
       '<div class="proj"><div class="pinfo"><small>The project behind this review</small><h3>' + c.title + '</h3><p>' + c.desc + '</p>' +
-        '<div class="svcs">' + c.svcs.map(function (s) { return '<span class="chip">' + s + '</span>'; }).join('') + '</div></div>' +
-        '<div class="pres"><small>Rating</small><div class="rate" role="img" aria-label="Rated ' + c.rating + ' out of 5"><span class="stars" aria-hidden="true"><span class="fill" style="width:' + (c.rating / 5 * 100) + '%"></span></span><b>' + c.rating.toFixed(1) + '</b></div></div></div>';
+        '<div class="svcs">' + c.svcs.map(function (s) { return '<span class="chip">' + s + '</span>'; }).join('') + '</div>' +
+        (c.url ? '<a class="plink" href="' + c.url + '" target="_blank" rel="noopener noreferrer">Visit ' + c.urlText + ' <span aria-hidden="true">&#8599;</span><span class="sr">(opens in a new tab)</span></a>' : '') + '</div>' +
+        '<div class="pres"><small>Result</small><div class="rate res"><b>' + c.result + '</b><p>' + c.resultNote + '</p></div>' +
+        (c.rating ? '<div class="rate mini" role="img" aria-label="Rated ' + c.rating + ' out of 5"><span class="stars" aria-hidden="true"><span class="fill" style="width:' + (c.rating / 5 * 100) + '%"></span></span><span aria-hidden="true">' + c.rating.toFixed(1) + ' client rating</span></div>' : '') + '</div></div>';
   }
   /* review loop: slides out, swaps, slides in, restarts the 6s timer. No counters anywhere, so it reads as endless. */
   var busy = false, hT;
   function runTimer() {
     var pg = $('pg'); pg.classList.remove('run'); void pg.offsetWidth; pg.classList.add('run');
   }
-  function goCase(step, manual) {
+  function goCase(step, manual, pre) {                    /* pre: optional change applied while the card is out (used by the filter) */
     if (busy) return; busy = true; clearTimeout(hT);
     var p = $('cpanel'), c = $('cin');
     p.setAttribute('aria-live', manual ? 'polite' : 'off');
@@ -596,7 +713,7 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
     c.style.setProperty('--ix', (step > 0 ? 28 : -28) + 'px');
     c.classList.remove('enter'); c.classList.add('leave');
     setTimeout(function () {
-      S.cs = (S.cs + step + CASES.length) % CASES.length;
+      if (pre) pre(); else S.cs = (S.cs + step + list().length) % list().length;
       renderCases();
       var h = c.offsetHeight + (p.offsetHeight - p.clientHeight);
       c.classList.remove('leave'); void c.offsetWidth; c.classList.add('enter');
@@ -617,6 +734,13 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
   document.addEventListener('click', function (e) {
     if ($('nav').classList.contains('open') && !e.target.closest('#nav') && !e.target.closest('#menu')) setMenu(false);
   });
+  /* email button: phones open their mail app (mailto); on computers, where mailto often has no app behind it, open a Gmail compose window */
+  if (window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    var ml = $('mail'), to = ml.getAttribute('href').replace('mailto:', '');
+    ml.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to);
+    ml.target = '_blank'; ml.rel = 'noopener noreferrer';
+    ml.setAttribute('aria-label', 'Email ' + to + ' in Gmail (opens in a new tab)');
+  }
   $('menu').onclick = function () { setMenu(!$('nav').classList.contains('open')); };
   $('nav').addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   $('t-why').onclick = function () { S.topic = 'why'; renderTopic(); };
@@ -636,6 +760,12 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
   $('cards').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var i = +b.dataset.i; S.open = S.open === i ? -1 : i; syncCards();
+  });
+  [['rt-all', 'all'], ['rt-tech', 'tech'], ['rt-mkt', 'mkt']].forEach(function (p) {
+    $(p[0]).onclick = function () {
+      if (S.f === p[1]) return;
+      goCase(1, true, function () { S.f = p[1]; S.cs = 0; renderTabs(); });
+    };
   });
   $('cnext').onclick = function () { goCase(1, true); };
   $('cprev').onclick = function () { goCase(-1, true); };
@@ -662,14 +792,10 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { $('case').classList.toggle('off', !es[0].isIntersecting); }, { threshold: 0.3 }).observe($('case'));
   } else { $('case').classList.remove('off'); }
-  (function () {                                          /* hold the auto-rotation while someone is reading or using the controls */
+  (function () {                                          /* the timer keeps running under the mouse; it only holds for keyboard users who have focus inside the carousel */
     var cs = $('case');
     cs.addEventListener('focusin', function (e) { var fv = true; try { fv = e.target.matches(':focus-visible'); } catch (x) {} if (fv) cs.classList.add('hold'); });
     cs.addEventListener('focusout', function (e) { if (!cs.contains(e.relatedTarget)) cs.classList.remove('hold'); });
-    if (window.matchMedia && window.matchMedia('(hover:hover)').matches) {
-      cs.addEventListener('mouseenter', function () { cs.classList.add('hold'); });
-      cs.addEventListener('mouseleave', function () { var ae = document.activeElement, kb = false; try { kb = cs.contains(ae) && ae.matches(':focus-visible'); } catch (x) {} if (!kb) cs.classList.remove('hold'); });
-    }
   })();
   (function () {                                          /* hero glow follows the pointer with a transform, so no layout work per move */
     var introEl = $('intro'), glowEl = $('glow'), raf = 0, gx = 0, gy = 0;
@@ -732,6 +858,18 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
       html: '<div class="at-t"><h3>Everything under one roof.</h3><p>Thirteen services, one team. Point at any room to see what it covers.</p></div>' };
   }
 
+  var FXV = [['--sp', '.drift i,.fcol'], ['--ha', '.fhead h2 .b,.fhead h2 .g'], ['--aa', '.attic'], ['--wa', '.fcol']].map(function (g) { return [g[0], [].slice.call(flow.querySelectorAll(g[1])), null]; });
+  /* reserve the height of the tallest read-out, so the house never moves when a room is pointed at */
+  function atticFit() {
+    attic.style.minHeight = '';
+    if (!wideMQ.matches) return;
+    var h = 0;
+    for (var i = -1; i < NROOM; i++) { var v = atticView(i); amain.innerHTML = v.html; awing.textContent = v.wing || 'Technical'; h = Math.max(h, attic.offsetHeight); }
+    attic.style.minHeight = h + 'px';
+    F.key = null;
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { atticFit(); flowRender(); });
+
   function flowRender() {
     var wide = wideMQ.matches;
     var a = (wide && F.hover >= 0) ? F.hover : (wide && F.foc >= 0) ? F.foc : F.pin;
@@ -754,6 +892,8 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
     fx = !rm && wideMQ.matches;                            /* narrow or reduced-motion screens: nothing moves on scroll, rooms just fade in */
     flow.classList.toggle('fx', fx);
     F.key = null; F.rp = -1; F.sv = null;
+    FXV.forEach(function (g) { g[2] = null; });
+    atticFit();
     RM.forEach(function (r) {
       r.on = r.pin = null; r.tf = null;
       r.li.style.transform = ''; r.li.style.opacity = '';
@@ -765,7 +905,7 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
       }
     });
     if (!fx) {
-      ['--sp', '--ha', '--wa', '--aa'].forEach(function (v) { $('stage').style.removeProperty(v); });
+      FXV.forEach(function (g) { g[1].forEach(function (el) { el.style.removeProperty(g[0]); }); });
       $('spark').style.transform = ''; $('spark').style.opacity = '';
       observe();
     }
@@ -785,8 +925,8 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
       var sv = [sp, ha, aa, wa].map(function (n) { return n.toFixed(3); }).join('|');
       if (sv !== F.sv) {
         F.sv = sv;
-        var st = $('stage').style;
-        st.setProperty('--sp', sp.toFixed(4)); st.setProperty('--ha', ha.toFixed(3)); st.setProperty('--aa', aa.toFixed(3)); st.setProperty('--wa', wa.toFixed(3));
+        var vals = [sp.toFixed(4), ha.toFixed(3), aa.toFixed(3), wa.toFixed(3)];
+        FXV.forEach(function (g, k) { if (g[2] !== vals[k]) { g[2] = vals[k]; g[1].forEach(function (el) { el.style.setProperty(g[0], vals[k]); }); } });
       }
       RM.forEach(function (rm) {                           /* each room flies in from its wing's outer edge, staggered */
         var u = clamp01((s - rm.j * 0.07) / 0.45), f = back(u), key = u >= 1 ? '' : f.toFixed(3);
@@ -805,8 +945,9 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
 
   rooms.forEach(function (b, i) {
     b.addEventListener('click', function () { F.pin = F.pin === i ? -1 : i; flowRender(); });
-    b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { F.hover = i; flowRender(); } });
-    b.addEventListener('pointerleave', function () { if (F.hover === i) { F.hover = -1; flowRender(); } });
+    var li = b.parentNode;                                 /* the room lifts on hover, its wrapper does not, so the edge cannot flicker */
+    li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(F.out); F.hover = i; flowRender(); } });
+    li.addEventListener('pointerleave', function () { clearTimeout(F.out); F.out = setTimeout(function () { if (F.hover === i) { F.hover = -1; flowRender(); } }, 180); });   /* long enough to cross the gap to the next room */
     b.addEventListener('focus', function () { var fv = true; try { fv = b.matches(':focus-visible'); } catch (x) {} if (fv) { F.foc = i; flowRender(); } });
     b.addEventListener('blur', function () { if (F.foc === i) { F.foc = -1; flowRender(); } });
   });
@@ -822,7 +963,8 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
         var sr = st.getBoundingClientRect(), rs = rooms.map(function (b) { return b.getBoundingClientRect(); });   /* all reads first */
         glow.style.opacity = '1';
         glow.style.transform = 'translate3d(' + (px - sr.left).toFixed(1) + 'px,' + (py - sr.top).toFixed(1) + 'px,0)';
-        rooms.forEach(function (b, i) {                                                                          /* then all writes */
+        rooms.forEach(function (b, i) {                                                                          /* then the writes, only for the lit room */
+          if (!RM[i].on) return;
           b.style.setProperty('--mx', (px - rs[i].left).toFixed(1) + 'px'); b.style.setProperty('--my', (py - rs[i].top).toFixed(1) + 'px');
         });
       });
@@ -858,7 +1000,7 @@ nav a.link.active{color:var(--fg);box-shadow:inset 0 -2px 0 var(--a1)}
   window.addEventListener('resize', function () { flowSetup(); onScroll(); if (window.innerWidth > 760) setMenu(false); });
   if (window.matchMedia) { var rmq = window.matchMedia('(prefers-reduced-motion:reduce)'); if (rmq.addEventListener) rmq.addEventListener('change', flowSetup); }
 
-  renderTopic(); renderServices(true); renderCases(); runTimer(); observe(); flowSetup(); onScroll();
+  renderTopic(); renderServices(true); renderTabs(); renderCases(); runTimer(); observe(); flowSetup(); onScroll();
 })();
 </script>
 </body>
